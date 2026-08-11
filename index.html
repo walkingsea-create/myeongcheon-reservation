@@ -257,7 +257,7 @@ h1,h2,h3,.brand-font{font-family:'Jua',sans-serif;font-weight:400;}
         <button class="btn btn-ghost btn-sm" onclick="manualRefresh()">새로고침</button>
       </div>
     </div>
-    <p class="hero-note">데모용 관리자 비밀번호는 <b>1234</b> 입니다. 이 화면은 구글 스프레드시트를 데이터베이스로 사용해요 — 예약은 모든 사용자에게 실시간으로 공유돼요.</p>
+    <p class="hero-note">이 화면은 구글 스프레드시트를 데이터베이스로 사용해요 — 예약은 모든 사용자에게 실시간으로 공유돼요.</p>
     <p class="storage-note" id="apiBanner"></p>
   </div>
 </div>
@@ -476,8 +476,12 @@ function showBanner(msg, isError){
   el.className = 'storage-note ' + (isError ? 'off' : 'on');
 }
 function clearBanner(){
-  document.getElementById('apiBanner').textContent = '이 예약 데이터는 연결된 구글 스프레드시트를 통해 모든 사용자에게 공유돼요.';
-  document.getElementById('apiBanner').className = 'storage-note on';
+  const el = document.getElementById('apiBanner');
+  const yCount = state.yearlyFixed.length;
+  const mCount = state.monthlyFixed.length;
+  const rCount = state.reservations.length;
+  el.textContent = `연결됨 · 수시 예약 ${rCount}건, 고정 예약 규칙 ${yCount + mCount}건 불러옴 (정상이면 고정 예약 규칙이 70건 이상이어야 해요)`;
+  el.className = 'storage-note on';
 }
 
 /* ================= DATE HELPERS ================= */
