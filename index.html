@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>명천초등학교 특별실 예약 현황 (구글 시트 연동)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+:root{
+  --bg:#F7F9FC;
+  --surface:#FFFFFF;
+  --surface-2:#F1F5FB;
+  --ink:#2B2E4A;
+  --ink-soft:#6B7280;
+  --ink-faint:#9AA3B2;
+  --sky:#3E7CE0;
+  --sky-light:#EAF4FF;
+  --sun:#FFC93C;
+  --coral:#FF7A59;
+  --border:#E3E8F0;
+  --mine-ring:#21A366;
+  --danger:#E0518D;
+  --shadow:0 2px 10px rgba(43,46,74,0.06);
+  --radius:16px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;
+  line-height:1.5;
+  padding-bottom:80px;
+}
+
+h1,h2,h3,.brand-font{font-family:'Jua',sans-serif;font-weight:400;}
+
+/* ---------- Header ---------- */
+.hero{
+  background:linear-gradient(180deg,#FFF7E0 0%, var(--sky-light) 100%);
+  border-bottom:1px solid var(--border);
+  padding:28px 24px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:2;}
+.hero-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.school-badge{display:flex;align-items:center;gap:12px;}
+.school-badge .dot{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--sun);display:flex;align-items:center;justify-content:center;
+  font-family:'Jua',sans-serif;font-size:20px;color:#7A4A00;flex-shrink:0;
+  box-shadow:0 3px 0 rgba(122,74,0,0.15);
+}
+.school-badge h1{font-size:26px;margin:0;color:var(--ink);}
+.school-badge p{margin:2px 0 0;font-size:13px;color:var(--ink-soft);}
+
+.hero-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pill-input{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 6px 6px 14px;box-shadow:var(--shadow);
+}
+.pill-input label{font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+.pill-input input, .pill-input select{
+  border:none;background:transparent;font-family:'Noto Sans KR',sans-serif;
+  font-size:13px;color:var(--ink);padding:4px 6px;outline:none;width:96px;
+}
+.btn{
+  border:none;border-radius:999px;padding:9px 18px;font-family:'Noto Sans KR',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;
+  box-shadow:var(--shadow);
+}
+.btn:active{transform:scale(0.96);}
+.btn-sky{background:var(--sky);color:#fff;}
+.btn-sun{background:var(--sun);color:#7A4A00;}
+.btn-coral{background:var(--coral);color:#fff;}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--border);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+
+.hero-note{font-size:12px;color:var(--ink-faint);margin-top:8px;}
+.storage-note{font-size:12px;margin-top:4px;font-weight:700;}
+.storage-note.on{color:#2FA36B;}
+.storage-note.off{color:#C9752F;}
+
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.7;}
+.cloud:before,.cloud:after{content:'';position:absolute;background:#fff;border-radius:50%;}
+.c1{width:90px;height:32px;top:10px;right:60px;}
+.c1:before{width:44px;height:44px;top:-20px;left:8px;}
+.c1:after{width:32px;height:32px;top:-14px;left:44px;}
+.c2{width:60px;height:22px;top:70px;right:180px;opacity:.5;}
+.c2:before{width:30px;height:30px;top:-14px;left:6px;}
+.c2:after{width:22px;height:22px;top:-10px;left:30px;}
+
+/* ---------- Nav ---------- */
+.nav{
+  max-width:1180px;margin:18px auto 0;padding:0 24px;
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.nav button{
+  border:none;background:var(--surface);color:var(--ink-soft);
+  padding:10px 20px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;
+  font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);
+}
+.nav button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 40px;}
+.section{display:none;}
+.section.active{display:block;}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow);margin-bottom:20px;
+}
+.card h2{font-size:20px;margin:0 0 4px;color:var(--ink);}
+.card .sub{font-size:13px;color:var(--ink-soft);margin:0 0 16px;}
+
+/* ---------- Week nav ---------- */
+.week-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.week-nav .label{font-family:'Jua',sans-serif;font-size:16px;color:var(--sky);}
+
+/* ---------- Dashboard grid ---------- */
+.dash-scroll{overflow-x:auto;}
+.dash-grid{
+  display:grid;
+  grid-template-columns:150px repeat(5,minmax(150px,1fr));
+  gap:8px;
+  min-width:760px;
+}
+.dash-head{font-size:12px;color:var(--ink-soft);font-weight:700;text-align:center;padding:6px 0;}
+.dash-fac-label{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+  padding:4px 6px;
+}
+.tag-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.timeline{
+  position:relative;height:52px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:10px;cursor:pointer;overflow:hidden;
+}
+.timeline:hover{border-color:var(--sky);}
+.timeline .block{
+  position:absolute;top:4px;bottom:4px;border-radius:6px;
+  font-size:10px;color:#fff;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;white-space:nowrap;padding:0 3px;
+}
+.timeline .block.mine{box-shadow:inset 0 0 0 2px var(--mine-ring);}
+.timeline .block.fixedb{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 8px);}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12px;color:var(--ink-soft);}
+.legend .item{display:flex;align-items:center;gap:6px;}
+.legend .swatch{width:14px;height:14px;border-radius:4px;}
+
+/* ---------- Modal ---------- */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(43,46,74,0.45);
+  align-items:center;justify-content:center;z-index:50;padding:20px;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--surface);border-radius:20px;max-width:640px;width:100%;
+  max-height:86vh;overflow-y:auto;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,0.2);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.modal-head h3{margin:0;font-size:20px;}
+.modal-head .x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
+.modal-sub{font-size:13px;color:var(--ink-soft);margin-bottom:16px;}
+
+.slot-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px;
+}
+.slot{
+  border:1px solid var(--border);border-radius:8px;background:var(--surface-2);
+  font-size:11px;padding:7px 2px;cursor:pointer;text-align:center;color:var(--ink);
+}
+.slot.free:hover{border-color:var(--sky);}
+.slot.taken{cursor:default;color:#fff;font-weight:700;}
+.slot.mine{box-shadow:inset 0 0 0 2px var(--mine-ring);}
+.slot.selected{outline:2px solid var(--ink);}
+.slot.blocked{opacity:.35;cursor:not-allowed;}
+
+.detail-info{
+  background:var(--surface-2);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;
+}
+.detail-info b{color:var(--ink);}
+
+.form-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.form-row label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;}
+.form-row .field{flex:1;min-width:120px;}
+.form-row input, .form-row select{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;
+}
+
+/* ---------- Pre-booking & settings ---------- */
+.pre-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media (max-width:820px){.pre-grid{grid-template-columns:1fr;}}
+.fixed-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:4px;}
+.fixed-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:12.5px;
+}
+.fixed-item .meta{color:var(--ink-soft);}
+
+.fac-setting-row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.fac-setting-row input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:13px;}
+
+/* ---------- Stats ---------- */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media (max-width:820px){.stats-grid{grid-template-columns:1fr;}}
+.chart-box{position:relative;height:320px;}
+
+.empty{font-size:13px;color:var(--ink-faint);padding:10px 0;}
+
+/* ---------- Floating music button ---------- */
+.music-fab{
+  position:fixed;right:22px;bottom:22px;z-index:40;
+  display:flex;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;border:none;border-radius:999px;
+  padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:0 6px 20px rgba(43,46,74,0.3);
+}
+.music-fab .bars{display:flex;gap:2px;align-items:flex-end;height:14px;}
+.music-fab .bars span{width:3px;background:var(--sun);border-radius:2px;height:4px;}
+.music-fab.playing .bars span{animation:bar 1s ease-in-out infinite;}
+.music-fab .bars span:nth-child(2){animation-delay:.15s;}
+.music-fab .bars span:nth-child(3){animation-delay:.3s;}
+@keyframes bar{0%,100%{height:4px;}50%{height:14px;}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div class="school-badge">
+        <div class="dot">명</div>
+        <div>
+          <h1>명천초등학교 특별실 예약 현황</h1>
+          <p>이번 주 특별실 사용 현황을 한눈에 확인하고, 10분 단위로 바로 예약해요 (운영시간 08:00~16:30)</p>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <div class="pill-input">
+          <label>내 이름</label>
+          <input id="meName" type="text" placeholder="예: 김민지" oninput="onMeChange()">
+        </div>
+        <div class="pill-input">
+          <label>부서</label>
+          <select id="meDept" onchange="onMeChange()"></select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="adminBtn" onclick="toggleAdmin()">관리자 모드</button>
+        <button class="btn btn-ghost btn-sm" onclick="manualRefresh()">새로고침</button>
+      </div>
+    </div>
+    <p class="hero-note">데모용 관리자 비밀번호는 <b>1234</b> 입니다. 이 화면은 구글 스프레드시트를 데이터베이스로 사용해요 — 예약은 모든 사용자에게 실시간으로 공유돼요.</p>
+    <p class="storage-note" id="apiBanner"></p>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" data-tab="dashboard" onclick="setTab('dashboard')">예약 현황</button>
+  <button data-tab="prebook" onclick="setTab('prebook')">사전예약 설정</button>
+  <button data-tab="settings" onclick="setTab('settings')">시설 설정</button>
+  <button data-tab="stats" onclick="setTab('stats')">이용 통계</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ DASHBOARD ============ -->
+  <div class="section active" id="section-dashboard">
+    <div class="card">
+      <h2>주간 특별실 예약 현황</h2>
+      <p class="sub">칸을 클릭하면 해당 시설·날짜의 10분 단위 예약 화면이 열려요. (운영시간 08:00 ~ 16:30)</p>
+
+      <div class="week-nav">
+        <button class="btn btn-ghost btn-sm" onclick="changeWeek(-1)">‹ 이전 주</button>
+        <span class="label" id="weekLabel"></span>
+        <button class="btn btn-ghost btn-sm" onclick="changeWeek(1)">다음 주 ›</button>
+        <button class="btn btn-ghost btn-sm" onclick="changeWeek(0,true)">이번 주</button>
+      </div>
+
+      <div class="dash-scroll">
+        <div class="dash-grid" id="dashGrid"></div>
+      </div>
+
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <!-- ============ PRE-BOOKING ============ -->
+  <div class="section" id="section-prebook">
+    <div class="card">
+      <h2>사전예약 설정</h2>
+      <p class="sub">1년 또는 특정 월 단위로 반복되는 고정 예약을 미리 등록해요. 규칙 전체 삭제는 관리자만 할 수 있고, 특정 하루만 취소하고 싶으면 예약 현황 화면에서 그 날짜를 클릭해 취소하세요.</p>
+
+      <div class="pre-grid">
+        <div>
+          <h3 style="font-size:15px;margin:0 0 10px;">연간 고정 예약 (1년)</h3>
+          <div class="form-row">
+            <div class="field"><label>시설</label><select id="yFac"></select></div>
+            <div class="field"><label>요일</label><select id="yDay"></select></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>시작 시각</label><select id="yTime"></select></div>
+            <div class="field"><label>시작일</label><input type="date" id="yStart"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>이름</label><input type="text" id="yName" placeholder="예: 박선생"></div>
+            <div class="field"><label>부서</label><select id="yDept"></select></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>목적(선택)</label><input type="text" id="yPurpose" placeholder="예: 방과후 목공 수업"></div>
+          </div>
+          <button class="btn btn-sky" id="ySubmitBtn" onclick="submitYearly()">1년치 고정 예약 등록</button>
+          <div class="fixed-list" id="yearlyList"></div>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px;margin:0 0 10px;">월간 고정 예약 (특정 월)</h3>
+          <div class="form-row">
+            <div class="field"><label>시설</label><select id="mFac"></select></div>
+            <div class="field"><label>요일</label><select id="mDay"></select></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>시작 시각</label><select id="mTime"></select></div>
+            <div class="field"><label>대상 월</label><input type="month" id="mMonth"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>이름</label><input type="text" id="mName" placeholder="예: 이선생"></div>
+            <div class="field"><label>부서</label><select id="mDept"></select></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>목적(선택)</label><input type="text" id="mPurpose" placeholder="예: 학년 체육 활동"></div>
+          </div>
+          <button class="btn btn-coral" id="mSubmitBtn" onclick="submitMonthly()">이번 달 고정 예약 등록</button>
+          <div class="fixed-list" id="monthlyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="section" id="section-settings">
+    <div class="card">
+      <h2>시설 설정</h2>
+      <p class="sub">시설 명칭을 변경할 수 있어요. 이름을 바꿔도 기존 예약 기록은 그대로 유지돼요. (저장은 관리자 모드에서만 가능해요)</p>
+      <div id="facSettingsList"></div>
+    </div>
+    <div class="card">
+      <h2>연결 정보</h2>
+      <p class="sub">이 화면은 아래 Apps Script 웹앱 주소를 통해 구글 스프레드시트와 통신해요.</p>
+      <p style="font-size:12px;color:var(--ink-soft);word-break:break-all;" id="apiUrlShow"></p>
+    </div>
+  </div>
+
+  <!-- ============ STATS ============ -->
+  <div class="section" id="section-stats">
+    <div class="card">
+      <h2>시설 활용 통계</h2>
+      <p class="sub">이번 달 예약 데이터를 기준으로 집계돼요. 활용이 낮은 시설은 이용을 독려해보세요.</p>
+      <div class="stats-grid">
+        <div>
+          <h3 style="font-size:14px;margin:0 0 10px;color:var(--ink-soft);">부서별 월간 예약 순위</h3>
+          <div class="chart-box"><canvas id="deptChart"></canvas></div>
+        </div>
+        <div>
+          <h3 style="font-size:14px;margin:0 0 10px;color:var(--ink-soft);">가장 인기있는 시설 순위</h3>
+          <div class="chart-box"><canvas id="facChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ DETAIL MODAL ============ -->
+<div class="overlay" id="overlay" onclick="if(event.target===this) closeDetail()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle"></h3>
+        <p class="modal-sub" id="modalSub"></p>
+      </div>
+      <button class="x" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="slot-grid" id="slotGrid"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<button class="music-fab" id="musicBtn" onclick="toggleMusic()">
+  <span class="bars"><span></span><span></span><span></span></span>
+  <span id="musicLabel">잔잔한 배경음악 켜기</span>
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+/* =====================================================================
+   API_URL: 아래에 Apps Script 배포 후 나오는 웹앱 URL을 붙여넣으세요.
+   예: https://script.google.com/macros/s/AKfycb.../exec
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycby44D0VA34djYSSwzRvG9BZ8PrJdNf1hdCLWfwtkKTyRQmsCIo6YdzONjC9bM2OcZmR/exec';
+const DEMO_ADMIN_PW = '1234';
+
+/* ================= CONSTANTS ================= */
+const OPEN_MIN = 8*60;          // 08:00
+const CLOSE_MIN = 16*60+30;     // 16:30
+
+const DEPTS = [];
+for(let g=1; g<=6; g++){ for(let c=1; c<=6; c++){ DEPTS.push(`${g}학년 ${c}반`); } }
+DEPTS.push('늘봄','새솔','도담','기타');
+
+const WEEKDAYS = ['월','화','수','목','금'];
+
+const FACILITIES = [
+  {id:'myeongji',    name:'명지관',       color:'#3E7CE0', light:'#EAF4FF'},
+  {id:'silgwa',      name:'실과실',       color:'#2FA36B', light:'#E5F7EE'},
+  {id:'ggumdam',     name:'꿈담공작소',   color:'#8B5CF6', light:'#F1EBFE'},
+  {id:'sangsang',    name:'상상이룸실',   color:'#FF7A59', light:'#FFEDE7'},
+  {id:'av',          name:'시청각실',     color:'#E0518D', light:'#FDE9F1'},
+  {id:'bigground',   name:'大운동장',     color:'#14B8A6', light:'#E1FAF6'},
+  {id:'smallground', name:'小운동장',     color:'#E0A82E', light:'#FFF6DF'},
+];
+const facById = id => FACILITIES.find(f=>f.id===id);
+const facColor = id => (facById(id)||{}).color || '#999';
+const facName = id => (facById(id)||{}).name || id;
+
+/* ================= STATE =================
+   reservations: 수시(ad-hoc) 예약만 저장 (시트 Reservations 그대로)
+   yearlyFixed / monthlyFixed: 반복 규칙만 저장. 실제 예약 칸은 매번 계산해서 만들어요.
+   exceptions: 고정 규칙 중 특정 하루만 취소된 기록
+*/
+const state = {
+  weekOffset: 0,
+  me: { name:'', dept: DEPTS[0] },
+  isAdmin: false,
+  activeTab: 'dashboard',
+  reservations: [],
+  yearlyFixed: [],
+  monthlyFixed: [],
+  exceptions: [],
+  musicOn: false,
+  detail: null,
+  pendingStart: null,
+  detailBookings: [],
+  loading: false,
+};
+
+/* ================= API HELPERS ================= */
+function apiConfigured(){
+  return API_URL && API_URL.indexOf('PASTE_YOUR') !== 0;
+}
+async function apiGet(){
+  const res = await fetch(API_URL, { method:'GET' });
+  if(!res.ok) throw new Error('서버 응답 오류 ('+res.status+')');
+  return res.json();
+}
+async function apiPost(payload){
+  const res = await fetch(API_URL, {
+    method:'POST',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' }, // preflight 방지용, 내용은 그대로 JSON
+    body: JSON.stringify(payload),
+  });
+  if(!res.ok) throw new Error('서버 응답 오류 ('+res.status+')');
+  return res.json();
+}
+function showBanner(msg, isError){
+  const el = document.getElementById('apiBanner');
+  el.textContent = msg;
+  el.className = 'storage-note ' + (isError ? 'off' : 'on');
+}
+function clearBanner(){
+  document.getElementById('apiBanner').textContent = '이 예약 데이터는 연결된 구글 스프레드시트를 통해 모든 사용자에게 공유돼요.';
+  document.getElementById('apiBanner').className = 'storage-note on';
+}
+
+/* ================= DATE HELPERS ================= */
+function pad(n){ return n.toString().padStart(2,'0'); }
+function toKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function getMonday(d){
+  const day = (d.getDay()+6)%7;
+  const m = new Date(d);
+  m.setDate(d.getDate()-day);
+  m.setHours(0,0,0,0);
+  return m;
+}
+function addDays(d,n){ const r=new Date(d); r.setDate(d.getDate()+n); return r; }
+function displayDate(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
+function minToLabel(min){ return pad(Math.floor(min/60))+':'+pad(min%60); }
+function currentMonday(){ return addDays(getMonday(new Date()), state.weekOffset*7); }
+function weekdayIndexMonBased(date){ return (date.getDay()+6)%7; }
+
+/* ================= 고정 규칙 -> 특정 날짜 발생 여부 계산 ================= */
+function yearlyOccursOn(rule, dateKey){
+  const wd = weekdayIndexMonBased(new Date(dateKey+'T00:00:00'));
+  if(Number(rule.weekday) !== wd) return false;
+  const start = new Date(String(rule.startDate).slice(0,10)+'T00:00:00');
+  const target = new Date(dateKey+'T00:00:00');
+  if(target < start) return false;
+  const diffDays = Math.round((target-start)/86400000);
+  if(diffDays % 7 !== 0) return false;
+  return (diffDays/7) < 52;
+}
+function monthlyOccursOn(rule, dateKey){
+  if(dateKey.slice(0,7) !== String(rule.yearMonth).slice(0,7)) return false;
+  return weekdayIndexMonBased(new Date(dateKey+'T00:00:00')) === Number(rule.weekday);
+}
+function isExcepted(ruleType, ruleId, dateKey){
+  return state.exceptions.some(ex=> ex.ruleType===ruleType && String(ex.ruleId)===String(ruleId) && ex.dateKey===dateKey);
+}
+
+/* 특정 시설·날짜의 모든 예약(수시 + 고정 규칙에서 계산된 것)을 하나의 배열로 */
+function bookingsFor(facilityId, dateKey){
+  const list = [];
+  state.reservations
+    .filter(r=> r.facilityId===facilityId && r.dateKey===dateKey)
+    .forEach(r=> list.push({
+      id:r.id, facilityId, dateKey, startMin:Number(r.startMin),
+      name:r.name, dept:r.dept, purpose:r.purpose, origin:'adhoc',
+    }));
+
+  state.yearlyFixed
+    .filter(r=> r.facilityId===facilityId)
+    .forEach(r=>{
+      if(yearlyOccursOn(r,dateKey) && !isExcepted('yearly', r.id, dateKey)){
+        list.push({
+          id:'y'+r.id, ruleId:r.id, facilityId, dateKey, startMin:Number(r.startMin),
+          name:r.name, dept:r.dept, purpose:r.purpose, origin:'yearly',
+        });
+      }
+    });
+
+  state.monthlyFixed
+    .filter(r=> r.facilityId===facilityId)
+    .forEach(r=>{
+      if(monthlyOccursOn(r,dateKey) && !isExcepted('monthly', r.id, dateKey)){
+        list.push({
+          id:'m'+r.id, ruleId:r.id, facilityId, dateKey, startMin:Number(r.startMin),
+          name:r.name, dept:r.dept, purpose:r.purpose, origin:'monthly',
+        });
+      }
+    });
+
+  return list;
+}
+function isRangeFree(facilityId, dateKey, startMin){
+  const endMin = startMin+40;
+  if(endMin>CLOSE_MIN) return false;
+  return !bookingsFor(facilityId, dateKey).some(b=>{
+    const bEnd = b.startMin+40;
+    return startMin < bEnd && b.startMin < endMin;
+  });
+}
+function findBooking(facilityId, dateKey, min){
+  return bookingsFor(facilityId, dateKey).find(b=> min>=b.startMin && min<b.startMin+40);
+}
+
+/* ================= SLOT HELPERS ================= */
+function allSlots(){
+  const arr=[];
+  for(let m=OPEN_MIN;m<CLOSE_MIN;m+=10) arr.push(m);
+  return arr;
+}
+function timeOptions(){
+  const opts = [];
+  for(let m=OPEN_MIN;m+40<=CLOSE_MIN;m+=10) opts.push(m);
+  return opts;
+}
+
+/* ================= LOAD / REFRESH ================= */
+async function loadState(){
+  if(!apiConfigured()){
+    showBanner('아직 API_URL이 설정되지 않았어요. 설치 안내서를 참고해 Apps Script 배포 URL을 코드 상단에 붙여넣어주세요.', true);
+    return false;
+  }
+  try{
+    state.loading = true;
+    const data = await apiGet();
+    state.reservations = (data.reservations||[]).map(r=>({...r, startMin:Number(r.startMin)}));
+    state.yearlyFixed = (data.yearlyFixed||[]).map(r=>({...r, startMin:Number(r.startMin), weekday:Number(r.weekday)}));
+    state.monthlyFixed = (data.monthlyFixed||[]).map(r=>({...r, startMin:Number(r.startMin), weekday:Number(r.weekday)}));
+    state.exceptions = data.exceptions || [];
+    (data.facilities||[]).forEach(f=>{ const fac = facById(f.id); if(fac) fac.name = f.name; });
+    clearBanner();
+    return true;
+  }catch(err){
+    showBanner('스프레드시트에서 데이터를 불러오지 못했어요. 배포 액세스 권한이 "모든 사용자"인지 확인해주세요. ('+err.message+')', true);
+    console.error(err);
+    return false;
+  }finally{
+    state.loading = false;
+  }
+}
+async function manualRefresh(){
+  const ok = await loadState();
+  if(ok){ renderAll(); }
+}
+
+/* ================= PERMISSIONS ================= */
+function canCancel(booking){
+  if(state.isAdmin) return true;
+  return state.me.name.trim() !== '' && booking.name === state.me.name.trim();
+}
+
+/* ================= UI: HEADER ================= */
+function onMeChange(){
+  state.me.name = document.getElementById('meName').value;
+  state.me.dept = document.getElementById('meDept').value;
+  renderDashboard();
+  if(state.detail) renderModal();
+}
+function toggleAdmin(){
+  if(!state.isAdmin){
+    const pw = prompt('관리자 비밀번호를 입력하세요 (데모: 1234)');
+    if(pw !== DEMO_ADMIN_PW){ if(pw!==null) alert('비밀번호가 올바르지 않아요.'); return; }
+    state.isAdmin = true;
+  } else {
+    state.isAdmin = false;
+  }
+  document.getElementById('adminBtn').textContent = state.isAdmin ? '관리자 모드 (ON)' : '관리자 모드';
+  document.getElementById('adminBtn').className = 'btn btn-sm ' + (state.isAdmin ? 'btn-coral':'btn-ghost');
+  renderDashboard();
+  if(state.detail) renderModal();
+}
+
+/* ================= UI: TABS ================= */
+function setTab(tab){
+  state.activeTab = tab;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  if(tab==='stats') renderStats();
+  if(tab==='settings') renderFacilitySettings();
+}
+
+/* ================= UI: DASHBOARD ================= */
+function changeWeek(delta, reset){
+  state.weekOffset = reset ? 0 : state.weekOffset+delta;
+  renderDashboard();
+}
+
+function renderDashboard(){
+  const mon = currentMonday();
+  const fri = addDays(mon,4);
+  document.getElementById('weekLabel').textContent = displayDate(mon)+' ~ '+displayDate(fri);
+
+  let html = '<div></div>';
+  for(let i=0;i<5;i++){
+    html += `<div class="dash-head">${WEEKDAYS[i]} · ${displayDate(addDays(mon,i))}</div>`;
+  }
+
+  FACILITIES.forEach(fac=>{
+    html += `<div class="dash-fac-label"><span class="tag-dot" style="background:${fac.color}"></span>${fac.name}</div>`;
+    for(let i=0;i<5;i++){
+      const dateKey = toKey(addDays(mon,i));
+      const blocks = bookingsFor(fac.id, dateKey);
+      let inner = '';
+      blocks.forEach(b=>{
+        const leftPct = (b.startMin-OPEN_MIN)/(CLOSE_MIN-OPEN_MIN)*100;
+        const widthPct = 40/(CLOSE_MIN-OPEN_MIN)*100;
+        const mine = state.me.name.trim() && b.name===state.me.name.trim();
+        const fixedCls = b.origin!=='adhoc' ? ' fixedb' : '';
+        inner += `<div class="block${mine?' mine':''}${fixedCls}" title="${minToLabel(b.startMin)} · ${b.name} (${b.dept})" style="left:${leftPct}%;width:${widthPct}%;background:${fac.color}">${minToLabel(b.startMin)}</div>`;
+      });
+      html += `<div class="timeline" onclick="openDetail('${fac.id}','${dateKey}')">${inner}</div>`;
+    }
+  });
+
+  document.getElementById('dashGrid').innerHTML = html;
+
+  document.getElementById('legend').innerHTML = FACILITIES.map(f=>
+    `<span class="item"><span class="swatch" style="background:${f.color}"></span>${f.name}</span>`
+  ).join('') + `<span class="item"><span class="swatch" style="background:#fff;box-shadow:inset 0 0 0 2px var(--mine-ring)"></span>내 예약</span>` +
+    `<span class="item"><span class="swatch" style="background:repeating-linear-gradient(45deg,#888 0 3px,#bbb 3px 6px)"></span>고정예약</span>`;
+}
+
+/* ================= UI: DETAIL MODAL ================= */
+function openDetail(facilityId, dateKey){
+  state.detail = {facilityId, dateKey};
+  state.pendingStart = null;
+  document.getElementById('overlay').classList.add('show');
+  renderModal();
+}
+function closeDetail(){
+  state.detail = null;
+  document.getElementById('overlay').classList.remove('show');
+}
+function renderModal(){
+  if(!state.detail) return;
+  const {facilityId, dateKey} = state.detail;
+  const dateObj = new Date(dateKey+'T00:00:00');
+  document.getElementById('modalTitle').textContent = facName(facilityId);
+  document.getElementById('modalSub').textContent = dateKey + ' (' + WEEKDAYS[weekdayIndexMonBased(dateObj)] + ') · 10분 단위 예약 · 시작 시각 선택 시 40분 예약';
+
+  const bookings = bookingsFor(facilityId, dateKey);
+  state.detailBookings = bookings;
+
+  const slots = allSlots();
+  let html = '';
+  slots.forEach(min=>{
+    const bIdx = bookings.findIndex(b=> min>=b.startMin && min<b.startMin+40);
+    const booking = bIdx>=0 ? bookings[bIdx] : null;
+    const canStartHere = !booking && isRangeFree(facilityId, dateKey, min) && min+40<=CLOSE_MIN;
+    let cls = 'slot ';
+    let label = minToLabel(min);
+    if(booking){
+      cls += 'taken';
+      if(state.me.name.trim() && booking.name===state.me.name.trim()) cls += ' mine';
+    } else if(!canStartHere){
+      cls += 'blocked';
+    } else {
+      cls += 'free';
+    }
+    if(state.pendingStart===min) cls += ' selected';
+    const bg = booking ? `style="background:${facColor(facilityId)}"` : '';
+    const clickable = booking ? `onclick="showBookingInfo(${bIdx})"` : (canStartHere ? `onclick="selectStart(${min})"` : '');
+    html += `<div class="${cls}" ${bg} ${clickable}>${label}</div>`;
+  });
+  document.getElementById('slotGrid').innerHTML = html;
+
+  renderModalBody();
+}
+
+function renderModalBody(){
+  const {facilityId, dateKey} = state.detail;
+  const body = document.getElementById('modalBody');
+
+  if(state.pendingStart!==null){
+    const min = state.pendingStart;
+    body.innerHTML = `
+      <div class="detail-info">새 예약: <b>${minToLabel(min)} ~ ${minToLabel(min+40)}</b> (40분) · ${facName(facilityId)}</div>
+      <div class="form-row">
+        <div class="field"><label>이름</label><input id="qName" type="text" value="${state.me.name}" placeholder="예약자 이름"></div>
+        <div class="field"><label>부서</label><select id="qDept"></select></div>
+      </div>
+      <div class="form-row"><div class="field"><label>목적(선택)</label><input id="qPurpose" type="text" placeholder="예: 학급 활동"></div></div>
+      <button class="btn btn-sky" id="confirmBtn" onclick="confirmReservation()">예약 확정</button>
+      <button class="btn btn-ghost" onclick="state.pendingStart=null; renderModalBody();">취소</button>
+    `;
+    fillSelect(document.getElementById('qDept'), DEPTS, state.me.dept);
+    return;
+  }
+
+  body.innerHTML = '<p class="empty">빈 칸(흰색)을 클릭해 시작 시각을 고르면 예약할 수 있어요. 색이 채워진 칸을 클릭하면 예약자 정보를 볼 수 있어요.</p>';
+}
+
+function selectStart(min){
+  state.pendingStart = min;
+  renderModal();
+}
+
+async function confirmReservation(){
+  const {facilityId, dateKey} = state.detail;
+  const min = state.pendingStart;
+  const name = document.getElementById('qName').value.trim();
+  const dept = document.getElementById('qDept').value;
+  const purpose = document.getElementById('qPurpose').value.trim();
+  if(!name){ alert('예약자 이름을 입력해주세요.'); return; }
+  if(!isRangeFree(facilityId, dateKey, min)){ alert('이미 다른 예약과 겹쳐요. 다시 선택해주세요.'); state.pendingStart=null; renderModal(); return; }
+
+  const btn = document.getElementById('confirmBtn');
+  if(btn){ btn.textContent='처리 중...'; btn.disabled = true; }
+  const result = await apiPost({ action:'addReservation', facilityId, dateKey, startMin:min, name, dept, purpose });
+  if(result.error){ alert(result.error); if(btn){ btn.textContent='예약 확정'; btn.disabled=false; } return; }
+
+  await loadState();
+  state.pendingStart = null;
+  renderModal();
+  renderDashboard();
+}
+
+function showBookingInfo(idx){
+  const booking = state.detailBookings[idx];
+  const body = document.getElementById('modalBody');
+  const originLabel = {adhoc:'일반 예약', yearly:'연간 고정 예약', monthly:'월간 고정 예약'}[booking.origin];
+  body.innerHTML = `
+    <div class="detail-info">
+      <b>${minToLabel(booking.startMin)} ~ ${minToLabel(booking.startMin+40)}</b><br>
+      예약자: <b>${booking.name}</b> (${booking.dept})<br>
+      ${booking.purpose ? '목적: '+booking.purpose+'<br>' : ''}
+      유형: ${originLabel}${booking.origin!=='adhoc' ? ' (이 날짜만 취소하면 나머지 주는 그대로 유지돼요)' : ''}
+    </div>
+    ${canCancel(booking) ? `<button class="btn btn-danger" id="cancelBtn" onclick="cancelBooking(${idx})">이 예약 취소</button>` : `<p class="empty">본인 또는 관리자만 취소할 수 있어요.</p>`}
+  `;
+}
+
+async function cancelBooking(idx){
+  const booking = state.detailBookings[idx];
+  if(!confirm('이 예약을 취소할까요?')) return;
+  const btn = document.getElementById('cancelBtn');
+  if(btn){ btn.textContent='처리 중...'; btn.disabled = true; }
+
+  let result;
+  if(booking.origin==='adhoc'){
+    result = await apiPost({ action:'cancelAdhoc', id:booking.id, requesterName: state.me.name.trim(), adminPw: state.isAdmin ? DEMO_ADMIN_PW : '' });
+  } else {
+    result = await apiPost({
+      action:'cancelFixedInstance', ruleType:booking.origin, ruleId:booking.ruleId, dateKey:booking.dateKey,
+      requesterName: state.me.name.trim(), adminPw: state.isAdmin ? DEMO_ADMIN_PW : '',
+    });
+  }
+  if(result.error){ alert(result.error); if(btn){ btn.textContent='이 예약 취소'; btn.disabled=false; } return; }
+
+  await loadState();
+  renderModal();
+  renderDashboard();
+}
+
+/* ================= UI: PRE-BOOKING ================= */
+function fillSelect(el, list, selected){
+  el.innerHTML = list.map(v=>`<option value="${v}" ${v===selected?'selected':''}>${v}</option>`).join('');
+}
+function fillFacilitySelect(el){
+  el.innerHTML = FACILITIES.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+}
+
+function initPreBookForms(){
+  fillSelect(document.getElementById('meDept'), DEPTS, state.me.dept);
+
+  fillFacilitySelect(document.getElementById('yFac'));
+  fillFacilitySelect(document.getElementById('mFac'));
+  ['yDay','mDay'].forEach(id=> fillSelect(document.getElementById(id), WEEKDAYS));
+  ['yDept','mDept'].forEach(id=> fillSelect(document.getElementById(id), DEPTS));
+
+  const tOpts = timeOptions();
+  ['yTime','mTime'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.innerHTML = tOpts.map(m=>`<option value="${m}">${minToLabel(m)}</option>`).join('');
+  });
+
+  const todayStr = toKey(new Date());
+  document.getElementById('yStart').value = todayStr;
+  const now = new Date();
+  document.getElementById('mMonth').value = now.getFullYear()+'-'+pad(now.getMonth()+1);
+}
+
+async function submitYearly(){
+  const facilityId = document.getElementById('yFac').value;
+  const weekday = WEEKDAYS.indexOf(document.getElementById('yDay').value);
+  const startMin = Number(document.getElementById('yTime').value);
+  const startDate = document.getElementById('yStart').value;
+  const name = document.getElementById('yName').value.trim();
+  const dept = document.getElementById('yDept').value;
+  const purpose = document.getElementById('yPurpose').value.trim();
+  if(!name){ alert('이름을 입력해주세요.'); return; }
+  if(!startDate){ alert('시작일을 선택해주세요.'); return; }
+
+  const btn = document.getElementById('ySubmitBtn');
+  btn.textContent='등록 중...'; btn.disabled=true;
+  const result = await apiPost({ action:'addYearlyFixed', facilityId, weekday, startMin, startDate, name, dept, purpose });
+  btn.textContent='1년치 고정 예약 등록'; btn.disabled=false;
+  if(result.error){ alert(result.error); return; }
+
+  document.getElementById('yName').value='';
+  document.getElementById('yPurpose').value='';
+  await loadState();
+  renderAll();
+}
+async function submitMonthly(){
+  const facilityId = document.getElementById('mFac').value;
+  const weekday = WEEKDAYS.indexOf(document.getElementById('mDay').value);
+  const startMin = Number(document.getElementById('mTime').value);
+  const yearMonth = document.getElementById('mMonth').value;
+  const name = document.getElementById('mName').value.trim();
+  const dept = document.getElementById('mDept').value;
+  const purpose = document.getElementById('mPurpose').value.trim();
+  if(!name){ alert('이름을 입력해주세요.'); return; }
+  if(!yearMonth){ alert('대상 월을 선택해주세요.'); return; }
+
+  const btn = document.getElementById('mSubmitBtn');
+  btn.textContent='등록 중...'; btn.disabled=true;
+  const result = await apiPost({ action:'addMonthlyFixed', facilityId, weekday, startMin, yearMonth, name, dept, purpose });
+  btn.textContent='이번 달 고정 예약 등록'; btn.disabled=false;
+  if(result.error){ alert(result.error); return; }
+
+  document.getElementById('mName').value='';
+  document.getElementById('mPurpose').value='';
+  await loadState();
+  renderAll();
+}
+
+function renderFixedLists(){
+  const yEl = document.getElementById('yearlyList');
+  const mEl = document.getElementById('monthlyList');
+
+  yEl.innerHTML = state.yearlyFixed.length ? state.yearlyFixed.map(e=>`
+    <div class="fixed-item">
+      <span><b>${facName(e.facilityId)}</b> · 매주 ${WEEKDAYS[e.weekday]} ${minToLabel(e.startMin)}<br>
+      <span class="meta">${e.name}(${e.dept}) · ${e.startDate}부터 1년${e.purpose?' · '+e.purpose:''}</span></span>
+      <button class="btn btn-ghost btn-sm" onclick="removeYearlyFixed(${e.id})">규칙 전체 삭제</button>
+    </div>`).join('') : '<p class="empty">등록된 연간 고정 예약이 없어요.</p>';
+
+  mEl.innerHTML = state.monthlyFixed.length ? state.monthlyFixed.map(e=>`
+    <div class="fixed-item">
+      <span><b>${facName(e.facilityId)}</b> · 매주 ${WEEKDAYS[e.weekday]} ${minToLabel(e.startMin)}<br>
+      <span class="meta">${e.name}(${e.dept}) · ${e.yearMonth}${e.purpose?' · '+e.purpose:''}</span></span>
+      <button class="btn btn-ghost btn-sm" onclick="removeMonthlyFixed(${e.id})">규칙 전체 삭제</button>
+    </div>`).join('') : '<p class="empty">등록된 월간 고정 예약이 없어요.</p>';
+}
+
+async function removeYearlyFixed(id){
+  if(!state.isAdmin){ alert('고정 예약 규칙 전체 삭제는 관리자 모드에서만 가능해요. 특정 하루만 취소하려면 예약 현황에서 그 날짜를 클릭하세요.'); return; }
+  if(!confirm('이 규칙에 해당하는 앞으로의 모든 예약을 삭제할까요?')) return;
+  const result = await apiPost({ action:'removeYearlyFixed', id, adminPw: DEMO_ADMIN_PW });
+  if(result.error){ alert(result.error); return; }
+  await loadState();
+  renderAll();
+}
+async function removeMonthlyFixed(id){
+  if(!state.isAdmin){ alert('고정 예약 규칙 전체 삭제는 관리자 모드에서만 가능해요.'); return; }
+  if(!confirm('이 규칙에 해당하는 이번 달 예약을 모두 삭제할까요?')) return;
+  const result = await apiPost({ action:'removeMonthlyFixed', id, adminPw: DEMO_ADMIN_PW });
+  if(result.error){ alert(result.error); return; }
+  await loadState();
+  renderAll();
+}
+
+/* ================= UI: FACILITY SETTINGS ================= */
+function renderFacilitySettings(){
+  const el = document.getElementById('facSettingsList');
+  el.innerHTML = FACILITIES.map(f=>`
+    <div class="fac-setting-row">
+      <span class="tag-dot" style="background:${f.color}"></span>
+      <input type="text" id="facname-${f.id}" value="${f.name}">
+      <button class="btn btn-ghost btn-sm" onclick="renameFacility('${f.id}')">저장</button>
+    </div>
+  `).join('');
+  document.getElementById('apiUrlShow').textContent = apiConfigured() ? API_URL : '(아직 설정되지 않았어요)';
+}
+async function renameFacility(id){
+  if(!state.isAdmin){ alert('관리자 모드에서만 시설 이름을 저장할 수 있어요. 먼저 관리자 모드를 켜주세요.'); return; }
+  const input = document.getElementById('facname-'+id);
+  const val = input.value.trim();
+  if(!val){ alert('이름을 입력해주세요.'); return; }
+  const result = await apiPost({ action:'renameFacility', id, name:val, adminPw: DEMO_ADMIN_PW });
+  if(result.error){ alert(result.error); return; }
+  await loadState();
+  renderAll();
+  renderFacilitySettings();
+}
+
+/* ================= UI: STATS ================= */
+let deptChartInst = null, facChartInst = null;
+function renderStats(){
+  const now = new Date();
+  const ym = now.getFullYear()+'-'+pad(now.getMonth()+1);
+  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+
+  const monthly = [];
+  for(let d=1; d<=daysInMonth; d++){
+    const dateObj = new Date(now.getFullYear(), now.getMonth(), d);
+    const dateKey = toKey(dateObj);
+    FACILITIES.forEach(fac=>{
+      bookingsFor(fac.id, dateKey).forEach(b=> monthly.push(b));
+    });
+  }
+
+  const deptCount = {};
+  monthly.forEach(b=>{ deptCount[b.dept]=(deptCount[b.dept]||0)+1; });
+  const deptSorted = Object.entries(deptCount).sort((a,b)=>b[1]-a[1]).slice(0,15);
+
+  const facCount = {};
+  monthly.forEach(b=>{ facCount[b.facilityId]=(facCount[b.facilityId]||0)+1; });
+  const facSorted = Object.entries(facCount).sort((a,b)=>b[1]-a[1]);
+
+  if(deptChartInst) deptChartInst.destroy();
+  if(facChartInst) facChartInst.destroy();
+
+  deptChartInst = new Chart(document.getElementById('deptChart'), {
+    type:'bar',
+    data:{ labels: deptSorted.map(d=>d[0]), datasets:[{ data: deptSorted.map(d=>d[1]), backgroundColor:'#3E7CE0', borderRadius:6 }] },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{ x:{ ticks:{ precision:0 }, grid:{ color:'#eef1f6' } }, y:{ grid:{ display:false }, ticks:{ font:{size:11} } } } }
+  });
+  facChartInst = new Chart(document.getElementById('facChart'), {
+    type:'bar',
+    data:{ labels: facSorted.map(d=>facName(d[0])), datasets:[{ data: facSorted.map(d=>d[1]), backgroundColor: facSorted.map(d=>facColor(d[0])), borderRadius:6 }] },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{ x:{ ticks:{ precision:0 }, grid:{ color:'#eef1f6' } }, y:{ grid:{ display:false } } } }
+  });
+}
+
+/* ================= MUSIC ================= */
+let synth=null, loop=null;
+function setupMusic(){
+  synth = new Tone.PolySynth(Tone.Synth, {
+    oscillator:{ type:'sine' },
+    envelope:{ attack:0.9, decay:0.4, sustain:0.5, release:2.5 }
+  }).toDestination();
+  synth.volume.value = -20;
+  const notes = ['C4','D4','E4','G4','A4','C5'];
+  loop = new Tone.Loop((time)=>{
+    const note = notes[Math.floor(Math.random()*notes.length)];
+    synth.triggerAttackRelease(note, '2n', time);
+  }, '2n');
+  Tone.Transport.bpm.value = 54;
+}
+function toggleMusic(){
+  const btn = document.getElementById('musicBtn');
+  const label = document.getElementById('musicLabel');
+  if(!state.musicOn){
+    Tone.start().then(()=>{
+      if(!synth) setupMusic();
+      loop.start(0);
+      Tone.Transport.start();
+      state.musicOn = true;
+      btn.classList.add('playing');
+      label.textContent = '배경음악 끄기';
+    });
+  } else {
+    Tone.Transport.stop();
+    state.musicOn = false;
+    btn.classList.remove('playing');
+    label.textContent = '잔잔한 배경음악 켜기';
+  }
+}
+
+/* ================= INIT ================= */
+function renderAll(){
+  renderDashboard();
+  renderFixedLists();
+  if(state.activeTab==='stats') renderStats();
+  if(state.detail) renderModal();
+}
+
+async function init(){
+  initPreBookForms();
+  renderFacilitySettings();
+  const ok = await loadState();
+  renderAll();
+  if(!ok){
+    // API 미설정 상태에서도 화면 구조는 볼 수 있게 빈 상태로 렌더링
+    renderDashboard();
+  }
+}
+init();
+</script>
+</body>
+</html>
