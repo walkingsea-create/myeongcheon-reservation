@@ -502,12 +502,13 @@ function weekdayIndexMonBased(date){ return (date.getDay()+6)%7; }
 
 /* ================= 고정 규칙 -> 특정 날짜 발생 여부 계산 ================= */
 function yearlyOccursOn(rule, dateKey){
-  const wd = weekdayIndexMonBased(new Date(dateKey+'T00:00:00'));
-  if(Number(rule.weekday) !== wd) return false;
-  const start = new Date(String(rule.startDate).slice(0,10)+'T00:00:00');
   const target = new Date(dateKey+'T00:00:00');
-  if(target < start) return false;
-  const diffDays = Math.round((target-start)/86400000);
+  const wd = weekdayIndexMonBased(target);
+  if(Number(rule.weekday) !== wd) return false;
+  let cursor = new Date(String(rule.startDate).slice(0,10)+'T00:00:00');
+  while(weekdayIndexMonBased(cursor) !== Number(rule.weekday)){ cursor = addDays(cursor,1); }
+  if(target < cursor) return false;
+  const diffDays = Math.round((target-cursor)/86400000);
   if(diffDays % 7 !== 0) return false;
   return (diffDays/7) < 52;
 }
